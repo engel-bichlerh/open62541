@@ -1164,10 +1164,11 @@ createMulticastSocket(MdnsdDriver *md) {
                          "mDNS: Could not create the UDP multicast listen connection");
     }
 
-    /* Open the send connection(s) */
+    /* Open the send connection(s). If no interface is configured, send on all
+     * usable interfaces. */
     if((md->announce || md->queryPresence || md->queryDetails) &&
        md->mdnsSendConnectionsSize == 0) {
-        if(md->sendToAllInterfaces) {
+        if(md->interfaceName.length == 0) {
             createMultiSendConnections(md, &kvm);
         } else {
             res = md->cm->openConnection(md->cm, &kvm, md->mdns.drv.server, md,
